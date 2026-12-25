@@ -13,8 +13,8 @@ import {
   Sparkles,
   Mic,
 } from 'lucide-react';
-import axios from 'axios';
 import { useDesktopBridge } from '../../desktop/useDesktopBridge';
+import { AI_MODEL_CONFIG } from '../../config/aiModel.js';
 
 const NAV_GROUPS = [
   {
@@ -51,17 +51,10 @@ export default function Sidebar({
   memoryCount = 0,
 }) {
   const { isElectron, desktopAPI } = useDesktopBridge();
-  const [activeModel, setActiveModel] = useState('Gemini 2.5 Flash');
+  const activeModel = AI_MODEL_CONFIG.displayName;
   const [voiceStatus, setVoiceStatus] = useState('idle');
 
-  useEffect(() => {
-    axios
-      .get('http://localhost:3001/settings')
-      .then(res => {
-        if (res.data?.model) setActiveModel(res.data.model);
-      })
-      .catch(() => {});
-  }, []);
+
 
   // Subscribe to live voice state
   useEffect(() => {
@@ -134,7 +127,7 @@ export default function Sidebar({
           <span className="model-dot-emerald" />
           <div className="model-pill-text">
             <span className="model-name">{activeModel}</span>
-            <span className="model-sub">Auto Routing</span>
+            <span className="model-sub">{AI_MODEL_CONFIG.runtime}</span>
           </div>
         </div>
 

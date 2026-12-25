@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { useDesktopBridge } from '../desktop/useDesktopBridge';
+import { AI_MODEL_CONFIG } from '../config/aiModel.js';
 
 // Modular Voice Experience Subcomponents
 import VoiceHeader from './voice/VoiceHeader';
@@ -57,7 +58,7 @@ export default function VoiceExperience({ onClose, autoStart = false, onAutoStar
   const [devices, setDevices] = useState({ inputs: [], outputs: [] });
   const [transcript, setTranscript] = useState([]);
   const [showTranscript, setShowTranscript] = useState(true);
-  const [modelName, setModelName] = useState('Auto');
+  const modelName = AI_MODEL_CONFIG.displayName;
   const [errorMessage, setErrorMessage] = useState('');
   const [errorCode, setErrorCode] = useState('');
   const autoStartSent = useRef(false);
@@ -80,7 +81,6 @@ export default function VoiceExperience({ onClose, autoStart = false, onAutoStar
         if (!isCurrent) return;
         setSettings(settingsRes.data);
         setDevices(devicesRes.data);
-        if (settingsRes.data?.model) setModelName(settingsRes.data.model);
       })
       .catch(err => console.error('[VoiceExperience] Failed to load initial data:', err));
 

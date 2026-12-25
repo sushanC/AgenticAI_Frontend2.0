@@ -1,13 +1,6 @@
-import { useState } from 'react';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import axios from 'axios';
-
-const THINKING_PHASES = [
-  { label: 'Thinking...', step: 'thinking' },
-  { label: 'Analyzing request...', step: 'analyzing' },
-  { label: 'Searching memory...', step: 'memory' },
-  { label: 'Generating response...', step: 'generating' },
-];
+import { AI_MODEL_CONFIG } from '../config/aiModel.js';
 
 // Prefix written by server.js when a confirmation-gated tool fires
 const CONFIRMATION_MARKER = '__CONFIRMATION__:';
@@ -22,6 +15,7 @@ export function useChat() {
   const [agentPhase, setAgentPhase] = useState(null); // null | 'thinking' | 'analyzing' | 'memory' | 'generating' | 'done'
   const [agentSteps, setAgentSteps] = useState([]);
   const [timeline, setTimeline] = useState(null);
+  const sendInFlightRef = useRef(false);
 
   // Phase 5: Track active WAITING_FOR_INPUT state.
   // When set, the next sendMessage() call is routed to /email/provide-input
@@ -64,16 +58,21 @@ export function useChat() {
       text = inputPayload.text || '';
       attachments = inputPayload.attachments || [];
       metadata = inputPayload.metadata || {};
-      preferredCapability = inputPayload.preferredCapability || inputPayload.selectedModel || null;
+      preferredCapability = inputPayload.preferredCapability || null;
     }
 
-    if ((!text.trim() && attachments.length === 0) || isStreaming) return;
+    if ((!text.trim() && attachments.length === 0) || sendInFlightRef.current) return;
+    sendInFlightRef.current = true;
 
     // ── Phase 5: Waiting Input Routing ─────────────────────────────────────
     if (activeWaitingInput) {
       const { confirmationId } = activeWaitingInput;
       setActiveWaitingInput(null); // Clear immediately to prevent double-routing
-      return await provideEmailInput(text, confirmationId);
+      try {
+        return await provideEmailInput(text, confirmationId);
+      } finally {
+        sendInFlightRef.current = false;
+      }
     }
     // ──────────────────────────────────────────────────────────────────────
 
@@ -89,15 +88,16 @@ export function useChat() {
     setAgentPhase('thinking');
     setAgentSteps([]);
     setTimeline({
-      model: 'auto',
-      modelName: 'Selected Model',
-      provider: 'auto',
+      model: AI_MODEL_CONFIG.modelId,
+      modelName: AI_MODEL_CONFIG.displayName,
+      provider: AI_MODEL_CONFIG.provider,
       steps: [
-        { name: 'Selected Model', status: 'running', isModel: true }
+        { name: AI_MODEL_CONFIG.displayName, status: 'running', isModel: true }
       ]
     });
 
     try {
+      const sendStartedAt = performance.now();
       const response = await fetch('http://localhost:3001/chat/stream', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -106,7 +106,11 @@ export function useChat() {
 
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
+      const requestId = response.headers.get('x-request-id');
       let fullText = '';
+      let receivedTextChunkCount = 0;
+      let visibleTextLength = 0;
+      let firstTextAt = null;
       let isConfirmation = false;
       let isWaitingInput = false;
 
@@ -114,7 +118,7 @@ export function useChat() {
         const { done, value } = await reader.read();
         if (done) break;
 
-        const chunk = decoder.decode(value);
+        const chunk = decoder.decode(value, { stream: true });
         fullText += chunk;
 
         // Parse __TIMELINE__: prefix line if it exists
@@ -162,8 +166,13 @@ export function useChat() {
         }
         // ──────────────────────────────────────────────────────────────────
 
-        // Normal text streaming
+        // Normal text streaming. Track only newly delivered visible text.
         if (!streamingText.startsWith('__')) {
+          if (streamingText.length > visibleTextLength) {
+            visibleTextLength = streamingText.length;
+            receivedTextChunkCount++;
+            firstTextAt ??= performance.now();
+          }
           setMessages(prev =>
             prev.map(msg =>
               msg.id === assistantId
@@ -174,6 +183,9 @@ export function useChat() {
         }
       }
 
+      // Flush a partial UTF-8 code point from the final transport read.
+      fullText += decoder.decode();
+
       // Extract final streaming text
       let finalStreamingText = fullText;
       if (fullText.startsWith('__TIMELINE__:')) {
@@ -182,6 +194,19 @@ export function useChat() {
           finalStreamingText = fullText.slice(newlineIdx + 1);
         }
       }
+
+      // Count text that became complete only when the decoder was flushed.
+      if (!isConfirmation && !isWaitingInput && finalStreamingText.length > visibleTextLength) {
+        receivedTextChunkCount++;
+        firstTextAt ??= performance.now();
+      }
+      console.info('ChatStreamReceived', {
+        requestId,
+        operationName: 'chat',
+        emittedChunkCount: receivedTextChunkCount,
+        timeToFirstTokenMs: firstTextAt === null ? null : firstTextAt - sendStartedAt,
+        totalGenerationMs: performance.now() - sendStartedAt,
+      });
 
       // ── Finalize ──────────────────────────────────────────────────────────
       if (isConfirmation) {
@@ -270,6 +295,7 @@ export function useChat() {
         )
       );
     } finally {
+      sendInFlightRef.current = false;
       setIsStreaming(false);
       setAgentPhase('done');
       setTimeout(() => setAgentPhase(null), 1500);
@@ -310,12 +336,12 @@ export function useChat() {
     setIsStreaming(true);
     setAgentPhase('thinking');
     setTimeline({
-      model: 'auto',
-      modelName: 'Selected Model',
-      provider: 'auto',
+      model: AI_MODEL_CONFIG.modelId,
+      modelName: AI_MODEL_CONFIG.displayName,
+      provider: AI_MODEL_CONFIG.provider,
       steps: [
         { name: 'email_draft', status: 'completed' },
-        { name: 'Selected Model', status: 'running', isModel: true }
+        { name: AI_MODEL_CONFIG.displayName, status: 'running', isModel: true }
       ]
     });
 
@@ -499,10 +525,10 @@ export function useChat() {
     ]);
   }
 
-  function clearMessages() {
+  const clearMessages = useCallback(() => {
     setMessages([]);
     setActiveWaitingInput(null);
-  }
+  }, []);
 
   return {
     messages,

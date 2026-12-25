@@ -1,14 +1,14 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
 import DesktopSettingsSection from '../../desktop/DesktopSettingsSection';
+import { AI_MODEL_CONFIG } from '../../config/aiModel.js';
 import {
   Settings,
   Cpu,
   Mic,
   Palette,
-  GitFork,
   Database,
   Shield,
   Keyboard,
@@ -31,20 +31,15 @@ import {
 // Constants
 // ─────────────────────────────────────────────────────────────────────────────
 const API = 'http://localhost:3001';
-
-const CAPABILITIES = [
-  { key: 'general_chat',      icon: '💬', label: 'General Chat',    desc: 'Default conversational AI for everyday questions' },
-  { key: 'coding',            icon: '💻', label: 'Programming',     desc: 'Code generation, debugging, and technical help' },
-  { key: 'research',          icon: '🔬', label: 'Research',        desc: 'Deep analysis, comparison, and summarization' },
-  { key: 'writing',           icon: '✍️',  label: 'Writing',        desc: 'Essays, emails, drafts, and creative content' },
-  { key: 'planning',          icon: '🗺️',  label: 'Planning',       desc: 'Roadmaps, strategies, and structured plans' },
-  { key: 'pdf',               icon: '📄', label: 'PDF QA',          desc: 'Question answering over uploaded documents' },
-  { key: 'vision',            icon: '👁️',  label: 'Vision',         desc: 'Image analysis and visual understanding' },
-  { key: 'memory_extraction', icon: '🧠', label: 'Memory',          desc: 'Extracting and storing long-term user facts' },
-  { key: 'web_search',        icon: '🌐', label: 'Web Search',      desc: 'Summarizing live search results from the internet' },
-  { key: 'offline',           icon: '⚡', label: 'Offline',         desc: 'Local fallback when no internet is available' },
-  { key: 'agent_planning',    icon: '🤖', label: 'Agent Planning',  desc: 'Multi-step agentic task orchestration' },
-];
+const CANONICAL_MODEL = {
+  key: AI_MODEL_CONFIG.key, displayName: AI_MODEL_CONFIG.displayName,
+  modelId: AI_MODEL_CONFIG.modelId, provider: AI_MODEL_CONFIG.provider,
+  description: `Local ${AI_MODEL_CONFIG.displayName} generation through Ollama.`, enabled: true, status: 'checking',
+  capabilities: ['chat', 'agents', 'tools', 'memory', 'documents', 'voice'],
+  latency: 'local', contextWindow: 4096, estimatedCostPer1kTokens: 0,
+  supportsStreaming: true, supportsVision: false, supportsReasoning: true,
+  supportsLongContext: false, supportsToolCalling: true, supportsPDF: true,
+};
 
 const LATENCY_LABELS = {
   very_fast: '⚡ Very Fast',
@@ -70,6 +65,7 @@ function StatusBadge({ status }) {
     online:   { cls: 'online',   label: 'Online'   },
     offline:  { cls: 'offline',  label: 'Offline'  },
     disabled: { cls: 'disabled', label: 'Disabled' },
+    not_installed: { cls: 'offline', label: 'Model Missing' },
     local:    { cls: 'local',    label: 'Local'    },
     checking: { cls: 'checking', label: 'Checking' },
   };
@@ -100,7 +96,7 @@ function ModelCard({ model, health }) {
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState(null);
 
-  const status = health?.[model.key] ?? model.status ?? 'checking';
+  const status = health?.ollama ?? health?.[model.key] ?? model.status ?? 'checking';
 
   async function handleTest() {
     setTesting(true);
@@ -133,6 +129,10 @@ function ModelCard({ model, health }) {
         </div>
         <StatusBadge status={status} />
       </div>
+
+      {health?.error && status !== 'online' && (
+        <div className="model-card-desc" role="status">{health.error}</div>
+      )}
 
       {/* Description */}
       {model.description && (
@@ -230,78 +230,11 @@ function ModelCard({ model, health }) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// CapabilityRoutingCards — Replacing legacy table with modern cards
-// ─────────────────────────────────────────────────────────────────────────────
-function CapabilityRoutingCards({ models, capabilityRoutes, onRouteChange }) {
-  const [savedKeys, setSavedKeys] = useState({});
-  const routeableModels = models.filter(m => m.enabled && !m.reserved);
-
-  async function handleChange(capabilityKey, modelKey) {
-    onRouteChange(capabilityKey, modelKey);
-    try {
-      await axios.post(`${API}/settings`, {
-        capabilityRoutes: { [capabilityKey]: modelKey }
-      });
-      setSavedKeys(prev => ({ ...prev, [capabilityKey]: true }));
-      setTimeout(() => {
-        setSavedKeys(prev => { const n = { ...prev }; delete n[capabilityKey]; return n; });
-      }, 1800);
-      toast.success(`${capabilityKey.replace(/_/g, ' ')} → ${modelKey || 'Auto'}`);
-    } catch (err) {
-      console.error(err);
-      toast.error('Failed to save routing');
-    }
-  }
-
-  return (
-    <div className="capability-routing-grid">
-      {CAPABILITIES.map(cap => {
-        const currentValue = capabilityRoutes[cap.key] || '';
-        return (
-          <div key={cap.key} className="capability-route-card">
-            <div className="capability-card-left">
-              <span className="capability-card-icon">{cap.icon}</span>
-              <div className="capability-card-info">
-                <div className="capability-card-title">{cap.label}</div>
-                <div className="capability-card-desc">{cap.desc}</div>
-              </div>
-            </div>
-
-            <div className="capability-card-right">
-              <select
-                className="settings-select route-select"
-                id={`route-select-${cap.key}`}
-                value={currentValue}
-                onChange={e => handleChange(cap.key, e.target.value)}
-              >
-                <option value="">Auto (Registry Default)</option>
-                {routeableModels.map(m => (
-                  <option key={m.key} value={m.key}>
-                    {m.displayName}
-                  </option>
-                ))}
-              </select>
-              {savedKeys[cap.key] && (
-                <span className="route-saved-badge">
-                  <Check size={12} /> Saved
-                </span>
-              )}
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
 // Main SettingsPage Component
 // ─────────────────────────────────────────────────────────────────────────────
 export default function SettingsPage() {
-  const [models, setModels] = useState([]);
+  const [models, setModels] = useState([CANONICAL_MODEL]);
   const [health, setHealth] = useState({});
-  const [capabilityRoutes, setCapabilityRoutes] = useState({});
-  const [globalModel, setGlobalModel] = useState('auto');
   const [loadingModels, setLoadingModels] = useState(true);
   const [restoring, setRestoring] = useState(false);
   const fileInputRef = useRef(null);
@@ -351,8 +284,6 @@ export default function SettingsPage() {
           axios.get(`${API}/audio/devices`),
         ]);
         setModels(modelsRes.data || []);
-        setGlobalModel(settingsRes.data?.model || 'auto');
-        setCapabilityRoutes(settingsRes.data?.capabilityRoutes || {});
 
         setMics(devicesRes.data?.inputs || []);
         setSpeakers(devicesRes.data?.outputs || []);
@@ -407,29 +338,8 @@ export default function SettingsPage() {
     if (models.length === 0) return;
     axios.get(`${API}/models/health`)
       .then(res => setHealth(res.data || {}))
-      .catch(() => {
-        const fallback = {};
-        models.forEach(m => { fallback[m.key] = m.status || 'offline'; });
-        setHealth(fallback);
-      });
+      .catch(() => setHealth({ ollama: 'offline', error: 'Cannot reach the SamGPT backend. Start the backend and verify its local API connection.' }));
   }, [models]);
-
-  // ── Global model override ─────────────────────────────────────────────────
-  async function saveGlobalModel(value) {
-    setGlobalModel(value);
-    try {
-      await axios.post(`${API}/settings`, { model: value });
-      toast.success(`Global model set to ${value === 'auto' ? 'Auto (Smart Routing)' : value}`);
-    } catch (err) {
-      console.error(err);
-      toast.error('Failed to save settings');
-    }
-  }
-
-  // ── Per-capability route change ───────────────────────────────────────────
-  const handleRouteChange = useCallback((cap, modelKey) => {
-    setCapabilityRoutes(prev => ({ ...prev, [cap]: modelKey }));
-  }, []);
 
   // ── Backup / Restore ──────────────────────────────────────────────────────
   async function exportBackup() {
@@ -523,14 +433,14 @@ export default function SettingsPage() {
 
           <div className="settings-stat-card">
             <div className="stat-card-top">
-              <span className="stat-label">Smart Routing</span>
-              <GitFork size={16} className="stat-icon" />
+              <span className="stat-label">Active AI Model</span>
+              <Cpu size={16} className="stat-icon" />
             </div>
             <div className="stat-val">
-              {globalModel === 'auto' ? 'Auto' : 'Override'}
+              {AI_MODEL_CONFIG.displayName}
             </div>
             <div className="stat-sub">
-              {globalModel === 'auto' ? 'Per-capability rules' : globalModel}
+              {AI_MODEL_CONFIG.runtime}
             </div>
           </div>
         </div>
@@ -548,24 +458,10 @@ export default function SettingsPage() {
             <span className="section-badge">{models.length} Models</span>
           </div>
 
-          {/* Combined Global Override Header Bar */}
           <div className="settings-card global-override-bar">
             <div className="global-override-info">
-              <h3>🤖 Current Global AI Model</h3>
-              <p>Override smart routing for all requests or leave on Auto to let the Model Registry route dynamically.</p>
-            </div>
-            <div className="global-override-controls">
-              <select
-                id="global-model-select"
-                className="settings-select"
-                value={globalModel}
-                onChange={e => saveGlobalModel(e.target.value)}
-              >
-                <option value="auto">Auto (Smart Routing)</option>
-                {models.filter(m => m.enabled && !m.reserved).map(m => (
-                  <option key={m.key} value={m.key}>{m.displayName}</option>
-                ))}
-              </select>
+              <h3>🤖 {AI_MODEL_CONFIG.displayName}</h3>
+              <p>All SamGPT text generation uses the local Ollama model. Chat, tools, agents, memory, documents and voice responses share this model.</p>
             </div>
           </div>
 
@@ -995,25 +891,6 @@ export default function SettingsPage() {
                 <span className="coming-soon-badge">Coming Soon</span>
               </div>
             </div>
-          </div>
-        </div>
-
-        {/* ── SECTION 4: CAPABILITY ROUTING ─────────────── */}
-        <div className="settings-section">
-          <div className="settings-section-header">
-            <div className="section-title">
-              <GitFork size={18} />
-              <span>4. Capability Routing</span>
-            </div>
-            <span className="section-badge">Per-Task Rules</span>
-          </div>
-
-          <div className="settings-card">
-            <CapabilityRoutingCards
-              models={models}
-              capabilityRoutes={capabilityRoutes}
-              onRouteChange={handleRouteChange}
-            />
           </div>
         </div>
 

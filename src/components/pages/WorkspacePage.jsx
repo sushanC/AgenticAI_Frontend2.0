@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import axios from 'axios';
+import { AI_MODEL_CONFIG } from '../../config/aiModel.js';
 import {
   Mic,
   Command,
@@ -258,17 +259,17 @@ export default function WorkspacePage({
 
           <h3 className="workspace-card-title">AI Engine Summary</h3>
           <p className="workspace-card-desc">
-            Real-time pipeline metrics and model capability routing overview.
+            {AI_MODEL_CONFIG.runtime} {AI_MODEL_CONFIG.displayName} powers SamGPT generation.
           </p>
 
           <div className="workspace-engine-stats">
             <div className="engine-stat-item">
               <span className="stat-label">Model:</span>
-              <span className="stat-val">{settings?.model || 'Auto (Gemini 2.5)'}</span>
+              <span className="stat-val">{AI_MODEL_CONFIG.displayName}</span>
             </div>
             <div className="engine-stat-item">
               <span className="stat-label">Provider:</span>
-              <span className="stat-val">Google DeepMind</span>
+              <span className="stat-val">{AI_MODEL_CONFIG.runtime}</span>
             </div>
             <div className="engine-stat-item">
               <span className="stat-label">Conversation Mode:</span>

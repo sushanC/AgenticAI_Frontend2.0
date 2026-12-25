@@ -19,6 +19,7 @@ import {
   Pin,
   Sparkles,
 } from 'lucide-react';
+import { AI_MODEL_CONFIG } from '../config/aiModel.js';
 
 /**
  * CommandRegistry.js
@@ -262,41 +263,14 @@ export function initDefaultCommands(context = {}) {
       perform: () => setVoiceOpen && setVoiceOpen(prev => !prev),
     },
 
-    // ── AI Models Section ───────────────────────────────────────────────────
+    // ── AI Model Information ────────────────────────────────────────────────
     {
-      id: 'ai.auto_routing',
-      section: 'AI Models',
-      label: 'Auto Routing (Registry Default)',
-      desc: 'Let Model Registry choose the best model for each query',
-      icon: Sparkles,
-      keywords: ['ai', 'model', 'auto', 'routing', 'smart'],
-      perform: () => setPage && setPage('settings'),
-    },
-    {
-      id: 'ai.gemini',
-      section: 'AI Models',
-      label: 'Switch to Gemini 2.5 Flash',
-      desc: 'High speed Google DeepMind model',
+      id: 'ai.active_model',
+      section: 'AI Model',
+      label: `${AI_MODEL_CONFIG.displayName} · ${AI_MODEL_CONFIG.runtime}`,
+      desc: 'Show the active local SamGPT model and connection status',
       icon: Cpu,
-      keywords: ['gemini', 'google', 'flash', 'model'],
-      perform: () => setPage && setPage('settings'),
-    },
-    {
-      id: 'ai.groq',
-      section: 'AI Models',
-      label: 'Switch to Groq Llama 3',
-      desc: 'Ultra-low latency inference engine',
-      icon: Zap,
-      keywords: ['groq', 'llama', 'fast', 'model'],
-      perform: () => setPage && setPage('settings'),
-    },
-    {
-      id: 'ai.openrouter',
-      section: 'AI Models',
-      label: 'Switch to OpenRouter Claude 3.5',
-      desc: 'Unified multi-provider AI gateway',
-      icon: Cpu,
-      keywords: ['openrouter', 'claude', 'anthropic', 'model'],
+      keywords: ['qwen', 'ollama', 'local', 'model', 'ai'],
       perform: () => setPage && setPage('settings'),
     },
   ];

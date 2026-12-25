@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import axios from 'axios';
+import { AI_MODEL_CONFIG } from '../../config/aiModel.js';
 import {
   MessageSquare,
   CheckSquare,
@@ -10,16 +11,12 @@ import {
   MessageSquarePlus,
   Search,
   Activity,
-  Cpu,
-  Zap,
-  Sparkles,
   ShieldCheck,
   CheckCircle2,
   ArrowUpRight,
   Clock,
   TrendingUp,
   BarChart3,
-  Layers,
 } from 'lucide-react';
 
 const STAT_CARDS = [
@@ -31,11 +28,7 @@ const STAT_CARDS = [
 ];
 
 const MODEL_INFO = {
-  groq: { label: 'Groq Llama 3', icon: Zap, color: '#22C55E' },
-  gemini: { label: 'Gemini Flash', icon: Sparkles, color: '#3B82F6' },
-  deepseek: { label: 'DeepSeek R1', icon: Cpu, color: '#8B5CF6' },
-  openrouter: { label: 'OpenRouter', icon: Layers, color: '#F59E0B' },
-  ollama: { label: 'Ollama Local', icon: Activity, color: '#EC4899' },
+  [AI_MODEL_CONFIG.key]: { label: `${AI_MODEL_CONFIG.displayName} · ${AI_MODEL_CONFIG.runtime}`, icon: Activity, color: '#EC4899' },
 };
 
 function getGreeting() {

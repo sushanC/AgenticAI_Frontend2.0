@@ -7,7 +7,7 @@
 
 const INTENTS = ['chat', 'email', 'task', 'note', 'memory', 'pdf', 'research', 'agent', 'web'];
 const TOOLS   = ['chat', 'email', 'task', 'note', 'memory', 'pdf', 'web', 'agent', 'confirmation', 'waiting_input'];
-const PROVIDERS = ['google', 'groq', 'openrouter', 'deepseek', 'glm', 'ollama'];
+const PROVIDERS = ['ollama'];
 const STATUSES  = [
   { value: '',       label: 'All' },
   { value: 'success', label: 'Success' },

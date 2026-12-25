@@ -1,10 +1,10 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Paperclip, Mic, ArrowUp, ChevronDown, Check, X, FileText } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Paperclip, Mic, ArrowUp, X, FileText } from 'lucide-react';
 import { normalizeAttachment } from '../../utils/attachmentNormalizer';
+import { AI_MODEL_CONFIG } from '../../config/aiModel.js';
 import './MessageInput.css';
 
-const MODELS = ['Auto', 'DeepSeek', 'Gemini', 'Groq', 'OpenRouter', 'Ollama'];
 
 export default function MessageInput({
   onSend,
@@ -15,8 +15,6 @@ export default function MessageInput({
   onFocusRef = null,
 }) {
   const [text, setText] = useState(initialValue);
-  const [selectedModel, setSelectedModel] = useState('Auto');
-  const [showModels, setShowModels] = useState(false);
   const [attachments, setAttachments] = useState([]);
 
   const textareaRef = useRef(null);
@@ -73,13 +71,12 @@ export default function MessageInput({
     onSend({
       text: text.trim(),
       attachments,
-      selectedModel,
     });
 
     setText('');
     setAttachments([]);
     if (textareaRef.current) textareaRef.current.style.height = 'auto';
-  }, [text, attachments, selectedModel, isStreaming, onSend]);
+  }, [text, attachments, isStreaming, onSend]);
 
   function handleKeyDown(e) {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -103,35 +100,6 @@ export default function MessageInput({
       />
 
       <div className="input-container">
-        {/* Model Selector Dropdown */}
-        <AnimatePresence>
-          {showModels && (
-            <motion.div
-              className="model-dropdown"
-              initial={{ opacity: 0, y: 6, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 6, scale: 0.98 }}
-              transition={{ duration: 0.15 }}
-            >
-              <div className="model-dropdown-header">AI Model</div>
-              {MODELS.map(m => (
-                <button
-                  key={m}
-                  type="button"
-                  className={`model-option ${m === selectedModel ? 'selected' : ''}`}
-                  onClick={() => {
-                    setSelectedModel(m);
-                    setShowModels(false);
-                  }}
-                >
-                  <span>{m}</span>
-                  {m === selectedModel && <Check size={14} className="model-check-icon" />}
-                </button>
-              ))}
-            </motion.div>
-          )}
-        </AnimatePresence>
-
         {/* Attachment Chips Display */}
         {attachments.length > 0 && (
           <div className="attachment-chips-container">
@@ -213,14 +181,9 @@ export default function MessageInput({
           <span className="input-hint">
             Use <strong>Enter</strong> to send, <strong>Shift + Enter</strong> for line break
           </span>
-          <button
-            type="button"
-            className="input-model-pill"
-            onClick={() => setShowModels(s => !s)}
-          >
-            <span>{selectedModel}</span>
-            <ChevronDown size={14} />
-          </button>
+          <span className="input-model-pill" aria-label={`Active model ${AI_MODEL_CONFIG.displayName} through ${AI_MODEL_CONFIG.provider}`}>
+            {AI_MODEL_CONFIG.displayName} · Ollama
+          </span>
         </div>
       </div>
     </div>

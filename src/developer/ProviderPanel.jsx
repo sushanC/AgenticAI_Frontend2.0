@@ -1,26 +1,18 @@
 /**
  * ProviderPanel.jsx
  *
- * Realtime provider health grid.
- * Displays all known providers with their health, latency, request count,
- * quota, and cooldown status.
+ * Realtime health for the canonical local Ollama model.
  *
  * Data is extracted from the selected request's providerHealth payload
  * OR from all recent events to build an aggregate view.
  */
 
 import { useMemo } from 'react';
+import { AI_MODEL_CONFIG } from '../config/aiModel.js';
 
 // ─── Known providers ─────────────────────────────────────────────────────────
 
-const ALL_PROVIDERS = [
-  { key: 'google',      label: 'Google Gemini',  icon: '🔵' },
-  { key: 'groq',        label: 'Groq',            icon: '⚡' },
-  { key: 'openrouter',  label: 'OpenRouter',      icon: '🛣️' },
-  { key: 'deepseek',    label: 'DeepSeek',        icon: '🌊' },
-  { key: 'glm',         label: 'Qwen / GLM',      icon: '🧩' },
-  { key: 'ollama',      label: 'Ollama',          icon: '🦙' },
-];
+const ALL_PROVIDERS = [{ key: AI_MODEL_CONFIG.key, label: `${AI_MODEL_CONFIG.provider} · ${AI_MODEL_CONFIG.displayName}`, icon: '🦙' }];
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
