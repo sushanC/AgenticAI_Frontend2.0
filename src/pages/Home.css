@@ -1,92 +1,30 @@
 /* ==========================================================================
-   samGPT — Home & Chat: TRUE Liquid Glass Material System  v2.0
-   
-   The fundamental law of dark liquid glass:
-     Glass surfaces must use light-tinted rgba (white at low opacity),
-     NOT dark-tinted rgba. Dark bg + dark glass = opaque black.
-     Dark bg + near-transparent white glass = visible translucency.
-   
-   Single dedicated stylesheet. Import ONLY in src/pages/Home.jsx.
-   DO NOT put page-specific rules in index.css.
+   samGPT — Home Shell, Chat Stage & Navigation (Navy / Royal Blue / Cyan)
    ========================================================================== */
 
-
-/* Material tokens are defined globally in src/index.css. */
-
-/* ─────────────────────────────────────────────────────────────────────────────
-   SECTION 2 — BACKGROUND ATMOSPHERE
-   
-   The glass cannot look like glass without visible depth behind it.
-   This is what the blur and saturation actually work on.
-   
-   Rule: Background gradients must be BRIGHT enough to show through glass.
-   Previous version had 0.014–0.048 opacity — too dim. Now using 0.06–0.12+.
-   ───────────────────────────────────────────────────────────────────────────── */
 .app-shell {
   display: flex;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   position: relative;
-
-  /* Base: deep near-black with slight blue-gray tint (avoids pure dead black) */
-  background: var(--bg-app);
-
-  /* Three atmospheric light sources on the canvas — MUST be visible through glass */
-  background-image:
-    /* Primary ceiling light — the "lamp" the glass is lit by */
-    radial-gradient(ellipse 90% 60% at 50% -8%,
-      rgba(255,255,255,0.095) 0%,
-      rgba(255,255,255,0.040) 30%,
-      transparent 65%
-    ),
-    /* Lower-left ambient */
-    radial-gradient(ellipse 55% 40% at 8% 88%,
-      rgba(255,255,255,0.045) 0%,
-      transparent 60%
-    ),
-    /* Lower-right fill */
-    radial-gradient(ellipse 45% 35% at 92% 85%,
-      rgba(255,255,255,0.030) 0%,
-      transparent 55%
-    );
-}
-
-/* Atmospheric luminance layer — sits beneath all glass, above base */
-.app-shell::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-
   background:
-    /* Central ceiling bloom — visible through sidebar glass */
-    radial-gradient(ellipse 80% 52% at 50% 0%,
-      rgba(255,255,255,0.075) 0%,
-      rgba(255,255,255,0.028) 40%,
-      transparent 68%
+    radial-gradient(
+      ellipse 95% 130% at 105% 52%,
+      rgba(124, 224, 224, 0.68) 0%,
+      rgba(39, 217, 223, 0.28) 38%,
+      rgba(7, 85, 201, 0) 76%
     ),
-    /* Mid-left subtle fill */
-    radial-gradient(ellipse 40% 30% at 12% 55%,
-      rgba(255,255,255,0.025) 0%,
-      transparent 58%
+    linear-gradient(
+      112deg,
+      #02073f 0%,
+      #06145c 26%,
+      #073ba3 48%,
+      #0959c0 66%,
+      #148cc4 84%,
+      #4ac8d2 100%
     );
-}
-
-/* Corner depth vignette — makes center feel elevated above edges */
-.app-shell::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-
-  background: radial-gradient(
-    ellipse 160% 160% at 50% 50%,
-    transparent 35%,
-    rgba(0,0,0,0.38) 100%
-  );
 }
 
 .main-content {
@@ -95,282 +33,387 @@
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
   background: transparent;
   position: relative;
   z-index: 1;
 }
 
+/* ─────────────────────────────────────────────────────────────────────────────
+   CHAT STAGE — Hosts @ybouane/liquidglass root + scrollable message overlay
+   ───────────────────────────────────────────────────────────────────────────── */
+.chat-page-shell {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.chat-liquid-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: max(20px, env(safe-area-inset-top)) clamp(16px, 4vw, 36px) max(24px, env(safe-area-inset-bottom));
+}
+
+.chat-page-shell.is-conversation .chat-liquid-stage {
+  justify-content: flex-end;
+  padding-top: 12px;
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+}
+
+.chat-conversation-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  user-select: text;
+  -webkit-user-select: text;
+}
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   SECTION 4 — SIDEBAR: SMOKED GLASS PANE
-   
-   Critical fix from v1.6:
-   Old: rgba(10,10,13,0.60) = 60% opaque dark = backdrop-filter invisible
-   New: rgba(255,255,255,0.042) = near-transparent white-glass over dark bg
-        backdrop-filter MUST have something to blur — the background is now
-        bright enough (section 2) to diffuse visibly through the sidebar.
+   SIDEBAR — Deep indigo translucent rail integrated into the gradient world
    ───────────────────────────────────────────────────────────────────────────── */
-.sidebar {
-  width: var(--sidebar-w, 260px);
-  min-width: var(--sidebar-w, 260px);
+.sidebar-shell {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-shrink: 0;
   height: 100vh;
+  height: 100dvh;
+}
+
+.sidebar {
+  width: var(--sidebar-w, 252px);
+  min-width: var(--sidebar-w, 252px);
+  height: 100%;
   position: relative;
   z-index: 10;
   display: flex;
   flex-direction: column;
-  padding: 22px 14px;
+  padding: 20px 14px;
   overflow: hidden;
-
-  /* TRUE smoked glass: white-tinted translucency, not dark opacity */
-  background: var(--g-sidebar);
-  backdrop-filter: blur(var(--blur-md)) var(--sat-lg);
-  -webkit-backdrop-filter: blur(var(--blur-md)) var(--sat-lg);
-
-  border-right: 1px solid var(--g-border-1);
-  box-shadow:
-    inset -1px 0 0 rgba(255,255,255,0.040),
-    8px 0 28px rgba(0,0,0,0.24);
-}
-
-/* Ceiling light hitting the top of the glass sidebar */
-.sidebar::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 220px;
-  pointer-events: none;
-  z-index: 0;
-
-  background: linear-gradient(180deg,
-    rgba(255,255,255,0.065) 0%,
-    transparent 100%
-  );
-}
-
-/* Subtle left-edge specular — light catching the inner left wall */
-.sidebar::after {
-  content: '';
-  position: absolute;
-  top: 0; bottom: 0; right: 0;
-  width: 1px;
-  pointer-events: none;
-  z-index: 1;
-
-  background: linear-gradient(180deg,
-    rgba(255,255,255,0.08) 0%,
-    rgba(255,255,255,0.04) 30%,
-    transparent 70%
-  );
+  background: rgba(3, 10, 52, 0.44);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border-right: 1px solid rgba(244, 248, 255, 0.14);
+  box-shadow: 8px 0 30px rgba(2, 7, 40, 0.24);
 }
 
 .sidebar-header {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 8px 12px 22px;
+  gap: 12px;
+  padding: 6px 10px 20px;
   position: relative;
   z-index: 1;
 }
 
-/* Logo: small elevated glass object */
 .sidebar-logo {
-  width: 40px; height: 40px;
+  width: 38px;
+  height: 38px;
   border-radius: 12px;
   flex-shrink: 0;
-  display: flex; align-items: center; justify-content: center;
-  color: var(--t-hi);
-  position: relative;
-
-  background: linear-gradient(145deg,
-    rgba(255,255,255,0.100) 0%,
-    rgba(255,255,255,0.048) 100%
-  );
-  border: 1px solid var(--g-border-2);
-  backdrop-filter: blur(var(--blur-sm)) var(--sat-md);
-  -webkit-backdrop-filter: blur(var(--blur-sm)) var(--sat-md);
-  box-shadow:
-    inset 0 1px 0 var(--g-spec-top),
-    var(--shadow-sm);
-}
-.sidebar-logo svg { width: var(--icon-size-small); height: var(--icon-size-small); }
-.sidebar-logo::before {
-  content: '';
-  position: absolute; inset: 0; border-radius: 10px;
-  background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, transparent 45%);
-  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--samgpt-white, #f4f8ff);
+  background: linear-gradient(145deg, rgba(244, 248, 255, 0.18), rgba(39, 217, 223, 0.16));
+  border: 1px solid rgba(244, 248, 255, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
 
 .sidebar-title {
-  font-size: var(--type-card-title); font-weight: 600; color: var(--t-hi);
-  letter-spacing: -0.2px;
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+  font-size: var(--type-card-title);
+  font-weight: 600;
+  color: var(--samgpt-white, #f4f8ff);
+  letter-spacing: -0.02em;
 }
-.sidebar-sub { font-size: var(--type-caption); color: var(--t-lo); margin-top: 2px; }
 
+.sidebar-sub {
+  font-size: var(--type-caption);
+  color: rgba(244, 248, 255, 0.62);
+  margin-top: 2px;
+}
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   SECTION 5 — NAVIGATION
-   ───────────────────────────────────────────────────────────────────────────── */
 .new-chat-btn {
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  width: calc(100% - 4px); min-height: 46px; margin: 0 2px 18px;
-  padding: 12px 16px; border-radius: 12px;
-  cursor: pointer; font-size: var(--type-navigation); font-weight: 500; color: var(--t-hi);
-  position: relative; z-index: 1;
-
-  /* Glass control */
-  background: linear-gradient(135deg,
-    rgba(255,255,255,0.080) 0%,
-    rgba(255,255,255,0.036) 100%
-  );
-  border: 1px solid var(--g-border-2);
-  backdrop-filter: blur(var(--blur-sm)) var(--sat-md);
-  -webkit-backdrop-filter: blur(var(--blur-sm)) var(--sat-md);
-  box-shadow:
-    inset 0 1px 0 var(--g-spec-top),
-    var(--shadow-sm);
-
-  transition: background var(--ease), border-color var(--ease),
-              box-shadow var(--ease), transform var(--ease-fast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 42px;
+  margin: 0 0 18px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: var(--type-navigation);
+  font-weight: 500;
+  color: var(--samgpt-white, #f4f8ff);
+  background: rgba(244, 248, 255, 0.12);
+  border: 1px solid rgba(244, 248, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20);
+  transition: background var(--ease-fast), border-color var(--ease-fast), transform var(--ease-fast);
 }
-.new-chat-btn svg { width: var(--icon-size-small); height: var(--icon-size-small); }
-/* Corner specular reflection */
-.new-chat-btn::before {
-  content: '';
-  position: absolute; inset: 0; border-radius: 11px;
-  background: linear-gradient(135deg, rgba(255,255,255,0.075) 0%, transparent 38%);
-  pointer-events: none;
-}
+
 .new-chat-btn:hover {
-  background: linear-gradient(135deg,
-    rgba(255,255,255,0.105) 0%,
-    rgba(255,255,255,0.055) 100%
-  );
-  border-color: var(--g-border-3);
-  box-shadow: inset 0 1px 0 var(--g-spec-strong), var(--shadow-md);
+  background: rgba(244, 248, 255, 0.20);
+  border-color: rgba(244, 248, 255, 0.36);
   transform: translateY(-1px);
 }
-.new-chat-btn:active { transform: scale(0.984); }
+
+.new-chat-btn:active {
+  transform: scale(0.985);
+}
 
 .sidebar-nav-grouped {
-  flex: 1; display: flex; flex-direction: column; gap: 19px;
-  overflow-y: auto; padding: 0 2px;
-  scrollbar-width: none; position: relative; z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow-y: auto;
+  padding: 0 2px;
+  scrollbar-width: none;
 }
-.sidebar-nav-grouped::-webkit-scrollbar { display: none; }
 
-.nav-group-section { display: flex; flex-direction: column; gap: 2px; }
-.nav-group-label {
-  font-size: var(--type-overline); font-weight: 700; letter-spacing: 1px;
-  text-transform: uppercase; color: var(--t-lo); padding: 0 12px 7px;
+.sidebar-nav-grouped::-webkit-scrollbar {
+  display: none;
 }
-.nav-group-items { display: flex; flex-direction: column; gap: 3px; }
+
+.nav-group-section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-group-label {
+  font-size: var(--type-overline);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(244, 248, 255, 0.50);
+  padding: 0 12px 6px;
+}
+
+.nav-group-items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
 
 .nav-item-row {
   position: relative;
-  display: flex; align-items: center; gap: 12px;
-  min-height: var(--control-height); padding: 10px 14px; border-radius: 11px;
-  cursor: pointer; color: var(--t-mid);
-  font-size: var(--type-navigation); font-weight: 500;
-  background: transparent; border: 1px solid transparent;
-  width: 100%; text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  color: rgba(244, 248, 255, 0.76);
+  font-size: var(--type-navigation);
+  font-weight: 500;
+  background: transparent;
+  border: 1px solid transparent;
+  width: 100%;
+  text-align: left;
   transition: color var(--ease-fast), background var(--ease-fast), border-color var(--ease-fast);
 }
+
 .nav-item-row:hover:not(.active) {
-  color: var(--t-hi);
-  background: rgba(255,255,255,0.055);
-  border-color: var(--g-border-1);
+  color: var(--samgpt-white, #f4f8ff);
+  background: rgba(244, 248, 255, 0.08);
+  border-color: rgba(244, 248, 255, 0.12);
 }
-.nav-item-row.active { color: var(--t-hi); font-weight: 600; }
 
-/* Active glass pill — Framer Motion layoutId="navActiveHighlight" */
+.nav-item-row.active {
+  color: #ffffff;
+  font-weight: 600;
+}
+
 .nav-active-pill {
-  position: absolute; inset: 0; border-radius: 10px; z-index: 0;
-
-  background: linear-gradient(135deg,
-    rgba(255,255,255,0.095) 0%,
-    rgba(255,255,255,0.052) 55%,
-    rgba(255,255,255,0.034) 100%
-  );
-  border: 1px solid var(--g-border-2);
-  backdrop-filter: blur(var(--blur-sm)) var(--sat-md);
-  -webkit-backdrop-filter: blur(var(--blur-sm)) var(--sat-md);
-  box-shadow:
-    inset 0 1px 0 var(--g-spec-top),
-    inset 1px 0 0 var(--g-spec-left),
-    var(--shadow-sm);
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  z-index: 0;
+  background: linear-gradient(135deg, rgba(244, 248, 255, 0.18), rgba(39, 217, 223, 0.14));
+  border: 1px solid rgba(244, 248, 255, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
-/* Corner specular on active pill */
-.nav-active-pill::before {
-  content: '';
-  position: absolute; inset: 0; border-radius: 10px;
-  background: linear-gradient(135deg, rgba(255,255,255,0.080) 0%, transparent 35%);
-  pointer-events: none;
-}
-.nav-icon, .nav-label { position: relative; z-index: 1; }
-.nav-icon { display: inline-flex; align-items: center; justify-content: center; }
-.nav-icon svg { width: 19px; height: 19px; }
 
-/* Sidebar footer */
+.nav-icon,
+.nav-label {
+  position: relative;
+  z-index: 1;
+}
+
+.nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .sidebar-bottom-v2 {
-  display: flex; flex-direction: column; gap: 12px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(255,255,255,0.052);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(244, 248, 255, 0.12);
   margin-top: 8px;
-  position: relative; z-index: 1;
 }
 
-/* Model status card */
 .model-pill-v2 {
-  display: flex; align-items: center; gap: 10px;
-  min-height: 52px; padding: 11px 14px; border-radius: 11px;
-
-  background: linear-gradient(135deg,
-    rgba(255,255,255,0.060) 0%,
-    rgba(255,255,255,0.028) 100%
-  );
-  border: 1px solid var(--g-border-1);
-  backdrop-filter: blur(var(--blur-sm)) var(--sat-md);
-  -webkit-backdrop-filter: blur(var(--blur-sm)) var(--sat-md);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.080), var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: rgba(244, 248, 255, 0.08);
+  border: 1px solid rgba(244, 248, 255, 0.16);
 }
+
 .model-dot-emerald {
-  width: 8px; height: 8px; border-radius: 50%;
-  background: var(--c-ok);
-  box-shadow: 0 0 8px rgba(34,197,94,0.55);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--samgpt-mint, #3ce67d);
+  box-shadow: 0 0 8px rgba(60, 230, 125, 0.55);
   flex-shrink: 0;
 }
-.model-pill-text { display: flex; flex-direction: column; }
-.model-name { font-size: var(--type-label); font-weight: 600; color: var(--t-hi); }
-.model-sub  { font-size: var(--type-caption); color: var(--t-lo); margin-top: 2px; }
 
-.sidebar-meta-list { display: flex; flex-direction: column; gap: 2px; }
+.model-pill-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.model-name {
+  font-size: var(--type-label);
+  font-weight: 600;
+  color: var(--samgpt-white, #f4f8ff);
+}
+
+.model-sub {
+  font-size: var(--type-caption);
+  color: rgba(244, 248, 255, 0.60);
+  margin-top: 2px;
+}
+
+.sidebar-meta-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 .sidebar-info-row {
-  display: flex; align-items: center; justify-content: space-between;
-  min-height: 30px; padding: 5px 10px; font-size: var(--type-caption); color: var(--t-lo); border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+  padding: 4px 10px;
+  font-size: var(--type-caption);
+  color: rgba(244, 248, 255, 0.60);
+  border-radius: 6px;
 }
-.sidebar-info-row .info-label { display: flex; align-items: center; gap: 5px; }
-.sidebar-info-row .info-val   { color: var(--t-mid); font-weight: 500; }
-.sidebar-info-row .info-val.highlight { color: var(--t-hi); }
 
+.sidebar-info-row .info-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
 
+.sidebar-info-row .info-val {
+  color: rgba(244, 248, 255, 0.84);
+  font-weight: 500;
+}
 
+.sidebar-info-row .info-val.highlight {
+  color: var(--samgpt-cyan, #27d9df);
+}
 
-/* The chat viewport keeps its own component styles; this file owns the shared Home composition. */
-@media (max-width: 900px) {
+/* Mobile drawer toggle & backdrop (hidden on desktop) */
+.mobile-nav-toggle,
+.mobile-sidebar-backdrop {
+  display: none;
+}
+
+@media (max-width: 960px) {
   .sidebar {
-    width: 200px;
-    min-width: 200px;
-    padding: 14px 9px;
-  }
-
-  .sidebar-title {
-    font-size: var(--type-card-title);
-  }
-
-  .new-chat-btn {
-    padding: 10px 12px;
-    font-size: var(--type-navigation);
+    width: 224px;
+    min-width: 224px;
+    padding: 16px 10px;
   }
 }
 
+@media (max-width: 768px) {
+  .mobile-nav-toggle {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    z-index: 60;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: 1px solid rgba(244, 248, 255, 0.28);
+    background: rgba(6, 20, 92, 0.56);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: var(--samgpt-white, #f4f8ff);
+    box-shadow: 0 6px 18px rgba(3, 9, 45, 0.32);
+  }
+
+  .mobile-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    border: none;
+    background: rgba(2, 7, 36, 0.54);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  .sidebar-shell {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 50;
+    transform: translateX(-100%);
+    transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .sidebar-shell.is-open {
+    transform: translateX(0);
+  }
+
+  .sidebar {
+    width: min(272px, 84vw);
+    min-width: 0;
+    padding-top: max(62px, calc(env(safe-area-inset-top) + 52px));
+    background: rgba(4, 13, 62, 0.88);
+  }
+
+  .chat-liquid-stage {
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-shell {
+    transition: none;
+  }
+}

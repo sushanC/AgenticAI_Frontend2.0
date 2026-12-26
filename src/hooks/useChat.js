@@ -12,10 +12,12 @@ const WAITING_INPUT_MARKER = '__WAITING_INPUT__:';
 export function useChat() {
   const [messages, setMessages] = useState([]);
   const [isStreaming, setIsStreaming] = useState(false);
+  const [canCancel, setCanCancel] = useState(false);
   const [agentPhase, setAgentPhase] = useState(null); // null | 'thinking' | 'analyzing' | 'memory' | 'generating' | 'done'
   const [agentSteps, setAgentSteps] = useState([]);
   const [timeline, setTimeline] = useState(null);
   const sendInFlightRef = useRef(false);
+  const activeRequestControllerRef = useRef(null);
 
   // Phase 5: Track active WAITING_FOR_INPUT state.
   // When set, the next sendMessage() call is routed to /email/provide-input
@@ -96,12 +98,16 @@ export function useChat() {
       ]
     });
 
+    const controller = new AbortController();
+    activeRequestControllerRef.current = controller;
+    setCanCancel(true);
     try {
       const sendStartedAt = performance.now();
       const response = await fetch('http://localhost:3001/chat/stream', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: text, attachments, capability: preferredCapability }),
+        signal: controller.signal,
       });
 
       const reader = response.body.getReader();
@@ -286,15 +292,23 @@ export function useChat() {
       }
       // ────────────────────────────────────────────────────────────────────
 
-    } catch {
-      setMessages(prev =>
-        prev.map(msg =>
-          msg.id === assistantId
-            ? { ...msg, content: '⚠️ Failed to get response. Please check if the backend is running.', streaming: false }
-            : msg
-        )
-      );
+    } catch (error) {
+      if (error?.name === 'AbortError' || controller.signal.aborted) {
+        setMessages(prev => prev.map(msg =>
+          msg.id === assistantId ? { ...msg, streaming: false } : msg
+        ));
+      } else {
+        setMessages(prev =>
+          prev.map(msg =>
+            msg.id === assistantId
+              ? { ...msg, content: '⚠️ Failed to get response. Please check if the backend is running.', streaming: false }
+              : msg
+          )
+        );
+      }
     } finally {
+      if (activeRequestControllerRef.current === controller) activeRequestControllerRef.current = null;
+      setCanCancel(false);
       sendInFlightRef.current = false;
       setIsStreaming(false);
       setAgentPhase('done');
@@ -309,6 +323,10 @@ export function useChat() {
         };
       });
     }
+  }
+
+  function stopGeneration() {
+    activeRequestControllerRef.current?.abort();
   }
 
   /**
@@ -533,11 +551,13 @@ export function useChat() {
   return {
     messages,
     isStreaming,
+    canCancel,
     agentPhase,
     agentSteps,
     timeline,
     activeWaitingInput,
     sendMessage,
+    stopGeneration,
     clearMessages,
     loadHistory,
     handleConfirmed,

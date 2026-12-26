@@ -1,7 +1,4 @@
-/* Conversation viewport: one scroll surface, with only the compositor-level glass layers. */
-/* ─────────────────────────────────────────────────────────────────────────────
-   SECTION 3 — LAYOUT CONTAINERS
-   ───────────────────────────────────────────────────────────────────────────── */
+/* Conversation viewport — clean scroll surface over the SamGPT blue/cyan backdrop */
 .chat-area {
   flex: 1;
   display: flex;
@@ -17,41 +14,60 @@
   overflow-x: hidden;
   scroll-behavior: smooth;
   scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,0.09) transparent;
+  scrollbar-color: rgba(244, 248, 255, 0.22) transparent;
+  user-select: text;
+  -webkit-user-select: text;
+  /* Soft dark scrim improves contrast of long prose over the luminous cyan edge */
+  background: linear-gradient(
+    180deg,
+    rgba(3, 9, 45, 0.42) 0%,
+    rgba(4, 14, 62, 0.34) 72%,
+    rgba(4, 14, 62, 0.16) 100%
+  );
 }
-.messages-container::-webkit-scrollbar       { width: 4px; }
-.messages-container::-webkit-scrollbar-track { background: transparent; }
+
+.messages-container::-webkit-scrollbar {
+  width: 5px;
+}
+
+.messages-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
 .messages-container::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.08);
+  background: rgba(244, 248, 255, 0.20);
   border-radius: 9999px;
 }
-.messages-container::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.16); }
+
+.messages-container::-webkit-scrollbar-thumb:hover {
+  background: rgba(244, 248, 255, 0.34);
+}
 
 .messages-inner {
-  max-width: clamp(680px, 80vw, 920px);
+  max-width: min(860px, 100%);
   margin: 0 auto;
-  padding: 46px 36px 32px;
+  padding: 40px clamp(16px, 4vw, 36px) 28px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 22px;
   width: 100%;
 }
 
 .streaming-activity-wrapper {
-  padding-left: 40px;
-  margin-top: 8px;
+  padding-left: 48px;
+  margin-top: 4px;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
-.messages-bottom-anchor { height: 1px; }
 
+.messages-bottom-anchor {
+  height: 1px;
+}
 
-
-@media (max-width: 1100px) {
+@media (max-width: 900px) {
   .messages-inner {
-    max-width: min(920px, 100%);
-    padding: 32px 24px 24px;
+    padding: 58px 20px 24px;
   }
 
   .streaming-activity-wrapper {
@@ -61,8 +77,13 @@
 
 @media (max-width: 680px) {
   .messages-inner {
-    padding: 22px 16px 18px;
+    padding: 56px 14px 20px;
     gap: 16px;
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .messages-container {
+    scroll-behavior: auto;
+  }
+}

@@ -3,43 +3,50 @@
 :root {
   color-scheme: dark;
 
-  /* Environment */
-  --bg-app: #070709;
-  --bg-elevated: #0d0d10;
-  --bg-recessed: #050506;
-  --ambient-top: rgba(255, 255, 255, 0.075);
-  --ambient-edge: rgba(255, 255, 255, 0.028);
+  /* Environment — SamGPT deep navy / royal blue / cyan palette */
+  --samgpt-navy: #06145c;
+  --samgpt-navy-deep: #030945;
+  --samgpt-royal: #0755c9;
+  --samgpt-cyan: #27d9df;
+  --samgpt-white: #f4f8ff;
+  --samgpt-mint: #3ce67d;
+
+  --bg-app: #06145c;
+  --bg-elevated: #0a1b63;
+  --bg-recessed: #030945;
+  --ambient-top: rgba(244, 248, 255, 0.09);
+  --ambient-edge: rgba(39, 217, 223, 0.05);
 
   /* Smoked liquid glass */
-  --glass-subtle: rgba(255, 255, 255, 0.038);
-  --glass-medium: rgba(255, 255, 255, 0.062);
-  --glass-strong: rgba(255, 255, 255, 0.092);
-  --glass-hover: rgba(255, 255, 255, 0.086);
-  --glass-active: rgba(255, 255, 255, 0.118);
-  --glass-border: rgba(255, 255, 255, 0.095);
-  --glass-border-muted: rgba(255, 255, 255, 0.06);
-  --glass-highlight: rgba(255, 255, 255, 0.16);
-  --glass-highlight-soft: rgba(255, 255, 255, 0.06);
+  --glass-subtle: rgba(244, 248, 255, 0.055);
+  --glass-medium: rgba(244, 248, 255, 0.085);
+  --glass-strong: rgba(244, 248, 255, 0.13);
+  --glass-hover: rgba(244, 248, 255, 0.12);
+  --glass-active: rgba(244, 248, 255, 0.18);
+  --glass-border: rgba(244, 248, 255, 0.22);
+  --glass-border-muted: rgba(244, 248, 255, 0.12);
+  --glass-highlight: rgba(244, 248, 255, 0.36);
+  --glass-highlight-soft: rgba(244, 248, 255, 0.10);
 
   /* Depth */
-  --shadow-glass: 0 8px 28px rgba(0, 0, 0, 0.26), 0 1px 1px rgba(255, 255, 255, 0.035) inset;
-  --shadow-floating: 0 24px 68px rgba(0, 0, 0, 0.5), 0 1px 1px rgba(255, 255, 255, 0.05) inset;
-  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.16);
+  --shadow-glass: 0 10px 30px rgba(3, 9, 45, 0.28), 0 1px 0 rgba(244, 248, 255, 0.12) inset;
+  --shadow-floating: 0 24px 64px rgba(3, 9, 45, 0.44), 0 1px 0 rgba(244, 248, 255, 0.16) inset;
+  --shadow-inset: inset 0 1px 0 rgba(244, 248, 255, 0.18), inset 0 -1px 0 rgba(3, 9, 45, 0.16);
 
   /* Typography */
-  --text-primary: rgba(255, 255, 255, 0.94);
-  --text-secondary: rgba(255, 255, 255, 0.72);
-  --text-muted: rgba(255, 255, 255, 0.56);
-  --text-disabled: rgba(255, 255, 255, 0.38);
+  --text-primary: #f4f8ff;
+  --text-secondary: rgba(244, 248, 255, 0.80);
+  --text-muted: rgba(244, 248, 255, 0.62);
+  --text-disabled: rgba(244, 248, 255, 0.42);
 
   /* Accent and semantic states */
-  --accent: #b8c2d2;
-  --accent-secondary: #d1d8e2;
-  --focus-ring: rgba(202, 213, 228, 0.42);
-  --selection: rgba(185, 198, 216, 0.28);
-  --success: #68c99a;
-  --warning: #e4ba6a;
-  --error: #e78181;
+  --accent: #27d9df;
+  --accent-secondary: #7feef2;
+  --focus-ring: rgba(39, 217, 223, 0.55);
+  --selection: rgba(39, 217, 223, 0.30);
+  --success: #3ce67d;
+  --warning: #f1c76e;
+  --error: #ff8b94;
 
   /* Materials */
   --blur-sm: 14px;

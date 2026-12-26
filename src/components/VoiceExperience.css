@@ -63,18 +63,19 @@
   align-items: stretch;
   justify-content: center;
   overflow: hidden;
-  color: var(--text-primary);
+  color: var(--samgpt-white, #f4f8ff);
   font-family: var(--font-sans);
-  background: #000000;
+  background: #030945;
 }
 
-/* ── Spatial background depth field ─────────────────────────────────────────── */
+/* ── Spatial background depth field aligned to SamGPT navy/blue/cyan ───────── */
 .voice-exp-backdrop-blur {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 65% 55% at 50% 42%, rgba(18, 18, 18, 1) 0%, rgba(6, 6, 6, 0.88) 55%, transparent 80%),
-    radial-gradient(ellipse 100% 100% at 50% 50%, #080808 0%, #000000 100%);
+    radial-gradient(ellipse 68% 72% at 96% 58%, rgba(39, 217, 223, 0.34) 0%, rgba(7, 85, 201, 0.16) 44%, transparent 76%),
+    radial-gradient(ellipse 65% 55% at 50% 42%, rgba(7, 85, 201, 0.36) 0%, rgba(6, 20, 92, 0.72) 60%, transparent 88%),
+    linear-gradient(122deg, #030945 0%, #06145c 35%, #0740a8 76%, #128cc7 100%);
   pointer-events: none;
 }
 

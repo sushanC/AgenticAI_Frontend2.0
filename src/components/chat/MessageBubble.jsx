@@ -41,7 +41,7 @@ function CodeBlock({ children, className }) {
         customStyle={{
           margin: 0,
           borderRadius: 0,
-          background: '#0B0B0B',
+          background: '#07102F',
           fontSize: 'var(--type-code)',
           fontFamily: 'JetBrains Mono, monospace',
           padding: '16px',

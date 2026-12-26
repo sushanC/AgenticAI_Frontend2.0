@@ -1,186 +1,389 @@
 /* ─────────────────────────────────────────────────────────────────────────────
-   SECTION 16 — GLASS CONTROLS (attachment chips, shared utilities)
+   SamGPT Liquid Glass Composer (backed by @ybouane/liquidglass WebGL pipeline)
    ───────────────────────────────────────────────────────────────────────────── */
-.attachment-chips-container { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 14px 6px; }
-.attachment-chip {
-  display: flex; align-items: center; gap: 6px; padding: 4px 9px 4px 7px;
-  border-radius: 9px; font-size: 0.75rem; color: var(--t-hi);
-  background: rgba(255,255,255,0.055); border: 1px solid var(--g-border-2);
-  backdrop-filter: blur(var(--blur-sm)) var(--sat-md);
-  -webkit-backdrop-filter: blur(var(--blur-sm)) var(--sat-md);
+
+.composer-hidden-file-input {
+  display: none;
 }
-.chip-preview-img { width: 20px; height: 20px; border-radius: 4px; object-fit: cover; }
-.chip-file-icon   { color: var(--t-mid); }
-.chip-filename    { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.71875rem; color: var(--t-mid); }
-.chip-remove-btn  {
-  border: none; background: transparent; color: var(--t-lo); cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
-  padding: 2px; border-radius: 4px;
+
+/* Attachment chips sitting above the textarea inside the composer */
+.attachment-chips-container {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.attachment-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  color: var(--samgpt-white, #f4f8ff);
+  background: rgba(244, 248, 255, 0.14);
+  border: 1px solid rgba(244, 248, 255, 0.24);
+}
+
+.chip-preview-img {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  object-fit: cover;
+}
+
+.chip-file-icon {
+  color: rgba(244, 248, 255, 0.85);
+  flex-shrink: 0;
+}
+
+.chip-filename {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.72rem;
+  color: rgba(244, 248, 255, 0.92);
+}
+
+.chip-remove-btn {
+  border: none;
+  background: transparent;
+  color: rgba(244, 248, 255, 0.72);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border-radius: 9999px;
   transition: color var(--ease-fast), background var(--ease-fast);
 }
-.chip-remove-btn:hover { color: var(--c-err); background: rgba(239,68,68,0.10); }
 
-
-/* ─────────────────────────────────────────────────────────────────────────────
-   SECTION 17 — COMPOSER / MESSAGE INPUT
-   
-   The flagship glass element. Floats above the application.
-   Uses the strongest glass values in the entire system.
-   ───────────────────────────────────────────────────────────────────────────── */
-.input-area { flex-shrink: 0; padding: 0 36px 28px; background: transparent; }
-.input-container {
-  max-width: clamp(680px, 80vw, 920px);
-  margin: 0 auto; position: relative;
+.chip-remove-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 139, 148, 0.26);
 }
 
-/* The floating glass capsule */
+/* Main rounded Liquid Glass composer surface.
+   Transparent background here so the real @ybouane/liquidglass WebGL shader canvas
+   renders the refraction, blur, Fresnel rim, and shadow beneath the controls. */
 .input-box {
   position: relative;
-  display: flex; align-items: flex-end; gap: 10px;
-  padding: 16px 17px; border-radius: 28px;
-
-  /* Level 4 — strongest glass: barely dark, heavily blurred background */
-  background: var(--g-composer);
-  border: 1px solid var(--g-border-3);
-  backdrop-filter: blur(var(--blur-xl)) var(--sat-xl);
-  -webkit-backdrop-filter: blur(var(--blur-xl)) var(--sat-xl);
-  box-shadow:
-    inset 0 1px 0 var(--g-spec-strong),
-    inset 0 -1px 0 var(--g-spec-bottom),
-    var(--shadow-xl);
-
-  transition: border-color var(--ease), background var(--ease), box-shadow var(--ease);
+  z-index: 2;
+  width: min(100%, 760px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 16px;
+  border-radius: 26px;
+  background: transparent;
+  border: 1px solid rgba(244, 248, 255, 0.28);
+  transition: border-color 180ms ease;
 }
 
-/* Hairline specular stripe across the very top of the capsule */
-.input-box::before {
-  content: '';
-  position: absolute; top: 0; left: 22px; right: 22px; height: 1px;
-  background: linear-gradient(90deg,
-    transparent 0%,
-    rgba(255,255,255,0.260) 25%,
-    rgba(255,255,255,0.320) 50%,
-    rgba(255,255,255,0.260) 75%,
-    transparent 100%
-  );
-  border-radius: 9999px; pointer-events: none;
+.input-box--welcome {
+  min-height: 146px;
+  padding: 20px 22px 16px;
 }
 
-/* Corner glass reflection */
-.input-box::after {
-  content: '';
-  position: absolute; inset: 0; border-radius: 26px;
-  background: linear-gradient(130deg,
-    rgba(255,255,255,0.080) 0%,
-    rgba(255,255,255,0.022) 22%,
-    transparent 42%
-  );
-  pointer-events: none;
+.input-box--docked {
+  min-height: 108px;
+  padding: 14px 18px 14px;
 }
 
 .input-box:focus-within {
-  border-color: var(--g-border-4);
-  background: var(--g-composer-focus);
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,0.200),
-    inset 0 -1px 0 var(--g-spec-bottom),
-    0 0 0 1px rgba(255,255,255,0.095),
-    var(--shadow-xl);
+  border-color: rgba(244, 248, 255, 0.44);
 }
 
-/* ── CRITICAL: override index.css nuclear textarea rule ── */
+/* Soft edge tint & top specular hairline sitting over the WebGL shader output */
+.input-box-chrome {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background: linear-gradient(
+    145deg,
+    rgba(244, 248, 255, 0.08) 0%,
+    rgba(244, 248, 255, 0.015) 38%,
+    transparent 65%,
+    rgba(39, 217, 223, 0.05) 100%
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+
+/* Input row */
+.input-textarea-row {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+}
+
+/* Override any global textarea chrome */
 .input-box .input-textarea,
 textarea.input-textarea {
   flex: 1;
+  width: 100%;
   background: transparent !important;
   background-color: transparent !important;
   border: none !important;
   outline: none !important;
   box-shadow: none !important;
-  color: rgba(255,255,255,0.94) !important;
-  font-size: var(--type-placeholder) !important;
-  line-height: 1.52 !important;
+  color: var(--samgpt-white, #f4f8ff) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 0.96rem !important;
+  font-weight: 400;
+  line-height: 1.5 !important;
   resize: none;
-  max-height: 240px;
-  min-height: 29px;
-  padding: 5px 0 !important;
-  caret-color: rgba(255,255,255,0.90) !important;
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif !important;
-  position: relative; z-index: 1;
+  min-height: 28px;
+  max-height: 180px;
+  padding: 2px 2px 0 !important;
+  caret-color: var(--samgpt-white, #f4f8ff) !important;
+  user-select: text;
+  -webkit-user-select: text;
 }
+
 .input-box .input-textarea:hover,
-textarea.input-textarea:hover,
 .input-box .input-textarea:focus,
+textarea.input-textarea:hover,
 textarea.input-textarea:focus {
   background: transparent !important;
-  background-color: transparent !important;
-  border-color: transparent !important;
+  border: none !important;
   box-shadow: none !important;
+  outline: none !important;
 }
+
 textarea.input-textarea::placeholder {
-  color: rgba(255,255,255,0.56) !important;
-  font-size: var(--type-placeholder) !important;
+  color: rgba(244, 248, 255, 0.72) !important;
+  font-size: 0.96rem !important;
   opacity: 1 !important;
 }
 
-/* Glass icon buttons inside composer */
-.input-left-btn {
-  width: var(--control-height-compact); height: var(--control-height-compact); border-radius: 11px;
-  border: none; background: transparent; color: var(--t-lo);
-  display: flex; align-items: center; justify-content: center;
-  cursor: pointer; flex-shrink: 0; position: relative; z-index: 1;
-  transition: background var(--ease-fast), color var(--ease-fast), border-color var(--ease-fast);
+/* Bottom controls toolbar */
+.input-toolbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
 }
-.input-left-btn svg { width: var(--icon-size); height: var(--icon-size); }
-.input-left-btn:hover:not(:disabled) {
-  background: rgba(255,255,255,0.080);
-  color: var(--t-hi);
-}
-.input-left-btn:disabled { opacity: 0.24; cursor: not-allowed; }
 
-/* Send button — inverted glass: light circle on dark */
+.input-toolbar-left,
+.input-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Translucent pill buttons (Attachment & Web Search) */
+.composer-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  border: 1px solid rgba(244, 248, 255, 0.28);
+  background: rgba(244, 248, 255, 0.12);
+  color: var(--samgpt-white, #f4f8ff);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: background 150ms ease, border-color 150ms ease, transform 120ms ease;
+}
+
+.composer-icon-btn {
+  width: 36px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.composer-pill-btn:hover:not(:disabled) {
+  background: rgba(244, 248, 255, 0.20);
+  border-color: rgba(244, 248, 255, 0.42);
+}
+
+.composer-pill-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.composer-pill-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.composer-search-toggle.is-active {
+  background: rgba(39, 217, 223, 0.26);
+  border-color: rgba(127, 238, 242, 0.72);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 0 0 1px rgba(39, 217, 223, 0.18);
+}
+
+/* Circular buttons (Voice & Send/Stop) */
+.composer-circle-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 150ms ease, transform 120ms ease, box-shadow 150ms ease, opacity 150ms ease;
+}
+
+.composer-voice-btn {
+  background: rgba(244, 248, 255, 0.20);
+  border: 1px solid rgba(244, 248, 255, 0.36);
+  color: var(--samgpt-white, #f4f8ff);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.composer-voice-btn:hover:not(:disabled) {
+  background: rgba(244, 248, 255, 0.30);
+  border-color: rgba(244, 248, 255, 0.54);
+}
+
+.composer-voice-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Primary emerald Send button echoing the reference image */
 .send-btn {
-  width: var(--control-height-compact); height: var(--control-height-compact); border-radius: 50%;
-  border: none; cursor: pointer; flex-shrink: 0;
-  display: flex; align-items: center; justify-content: center;
-  position: relative; z-index: 1;
-
-  background: rgba(255,255,255,0.94);
-  color: #05050A;
-  box-shadow: 0 2px 12px rgba(255,255,255,0.16), inset 0 1px 0 #FFFFFF;
-  transition: background var(--ease-fast), transform var(--ease-fast), box-shadow var(--ease-fast);
+  background: #3ce67d;
+  color: #05351a;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 4px 14px rgba(10, 56, 36, 0.28);
 }
-.send-btn svg { width: var(--icon-size); height: var(--icon-size); }
+
 .send-btn:hover:not(:disabled) {
-  background: #FFFFFF;
-  box-shadow: 0 4px 20px rgba(255,255,255,0.22);
+  background: #55ef8f;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 6px 18px rgba(10, 56, 36, 0.34);
 }
+
 .send-btn:disabled {
-  background: rgba(255,255,255,0.068); color: var(--t-lo);
-  box-shadow: none; opacity: 0.38; cursor: not-allowed;
+  background: rgba(244, 248, 255, 0.22);
+  color: rgba(244, 248, 255, 0.58);
+  border: 1px solid rgba(244, 248, 255, 0.22);
+  box-shadow: none;
+  cursor: not-allowed;
 }
 
-/* Footer row */
+.send-btn.stop-btn {
+  background: rgba(255, 110, 122, 0.92);
+  color: #2b070c;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 4px 14px rgba(45, 6, 14, 0.32);
+}
+
+.send-btn.stop-btn:hover {
+  background: #ff8590;
+}
+
+/* Subtle footer row sitting directly beneath the glass composer */
 .input-footer {
-  display: flex; align-items: center; justify-content: space-between;
-  margin-top: 9px; padding: 0 6px;
+  position: relative;
+  z-index: 2;
+  width: min(100%, 760px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 0 8px;
 }
-.input-hint { font-size: var(--type-caption); color: var(--t-lo); }
-.input-hint strong { color: var(--t-lo); font-weight: 500; }
 
-/* Model selector glass capsule */
+.input-footer--docked {
+  width: min(100%, 760px);
+  margin-top: 8px;
+}
+
+.input-hint {
+  font-size: 0.72rem;
+  color: rgba(244, 248, 255, 0.72);
+}
+
+.input-hint strong {
+  color: rgba(244, 248, 255, 0.92);
+  font-weight: 500;
+}
+
 .input-model-pill {
-  display: flex; align-items: center; gap: 7px; min-height: 36px; padding: 5px 14px;
-  font-size: var(--type-label); font-weight: 500; color: var(--t-mid);
-  border-radius: 9999px; cursor: pointer;
-  background: rgba(255,255,255,0.042);
-  border: 1px solid var(--g-border-1);
-  backdrop-filter: blur(var(--blur-sm)) var(--sat-md);
-  -webkit-backdrop-filter: blur(var(--blur-sm)) var(--sat-md);
-  transition: background var(--ease-fast), border-color var(--ease-fast), color var(--ease-fast);
-}
-.input-model-pill:hover {
-  background: rgba(255,255,255,0.075);
-  border-color: var(--g-border-2); color: var(--t-hi);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: rgba(244, 248, 255, 0.86);
+  background: rgba(6, 20, 92, 0.28);
+  border: 1px solid rgba(244, 248, 255, 0.2);
+  white-space: nowrap;
 }
 
+@media (max-width: 680px) {
+  .input-box,
+  .input-box--docked,
+  .input-box--welcome {
+    width: 100%;
+    padding: 16px 16px 14px;
+    border-radius: 26px;
+    min-height: 124px;
+  }
+
+  .composer-pill-btn {
+    height: 40px;
+    padding: 0 12px;
+    font-size: 0.78rem;
+  }
+
+  .composer-icon-btn {
+    width: 40px;
+    padding: 0;
+  }
+
+  .composer-circle-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .input-footer {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 8px;
+    gap: 6px;
+  }
+
+  .input-hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .input-box,
+  .composer-pill-btn,
+  .composer-circle-btn {
+    transition: none !important;
+  }
+}
